@@ -1,0 +1,10 @@
+# Ignore node_modules if you ever add a backend or use npm
+node_modules/
+
+# Ignore system files
+.DS_Store
+Thumbs.db
+
+# Optional: Ignore the data.xlsx if you don't want to commit the Excel file to GitHub
+# Make sure to remove the '#' below if you want to keep the Excel data locally
+# data.xlsx

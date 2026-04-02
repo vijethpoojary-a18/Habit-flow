@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HabitFlow</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['DM Sans', 'sans-serif'],
+            mono: ['Space Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="style.css">
+ </head>
+ <body class="h-full font-sans" style="background: var(--bg); color: var(--text);">
+  <div id="app" class="h-full w-full overflow-auto scrollbar-thin">
+   <div class="max-w-2xl mx-auto px-4 py-8"><!-- Header -->
+    <header class="flex items-center justify-between mb-2">
+     <div>
+      <h1 id="app-title" class="text-3xl font-bold tracking-tight font-mono" style="color: var(--accent);">HabitFlow</h1>
+      <p id="app-subtitle" class="text-sm mt-1 opacity-60">Track habits, build discipline.</p>
+     </div><button id="dark-toggle" onclick="toggleDark()" class="p-2.5 rounded-xl transition-all hover:scale-110" style="background: var(--surface);" aria-label="Toggle dark mode"> <i data-lucide="sun" class="w-5 h-5 dark-icon-sun" style="display:none;"></i> <i data-lucide="moon" class="w-5 h-5 dark-icon-moon"></i> </button>
+    </header><!-- Daily Stats -->
+    <div id="stats-section" class="mb-6 mt-4 grid grid-cols-3 gap-2">
+     <div class="rounded-xl p-3" style="background: var(--surface);">
+      <div class="text-xs opacity-60 font-medium">
+       Completed Today
+      </div>
+      <div id="today-completed" class="text-xl font-bold mt-1" style="color: var(--accent);">
+       0
+      </div>
+     </div>
+     <div class="rounded-xl p-3" style="background: var(--surface);">
+      <div class="text-xs opacity-60 font-medium">
+       Total Tasks
+      </div>
+      <div id="total-tasks" class="text-xl font-bold mt-1" style="color: var(--accent);">
+       0
+      </div>
+     </div>
+     <div class="rounded-xl p-3" style="background: var(--surface);">
+      <div class="text-xs opacity-60 font-medium">
+       Best Streak
+      </div>
+      <div id="best-streak" class="text-xl font-bold mt-1" style="color: var(--accent);">
+       0
+      </div>
+     </div>
+    </div><!-- Progress -->
+    <div id="progress-section" class="mb-6">
+     <div class="flex items-center justify-between text-xs font-medium mb-1.5 opacity-70"><span id="progress-label">0 of 0 completed</span> <span id="progress-pct">0%</span>
+     </div>
+     <div class="w-full h-2.5 rounded-full overflow-hidden" style="background: var(--surface);">
+      <div id="progress-bar" class="progress-fill h-full rounded-full" style="width: 0%; background: var(--accent);"></div>
+     </div>
+    </div><!-- Notification Permission -->
+    <div id="notification-banner" class="mb-4 hidden rounded-xl p-3 flex items-center justify-between" style="background: var(--surface);">
+     <div class="flex items-center gap-2"><i data-lucide="bell" class="w-4 h-4 opacity-60"></i> <span class="text-xs font-medium">Enable notifications for reminders</span>
+     </div><button onclick="requestNotificationPermission()" class="px-3 py-1 rounded-lg text-xs font-semibold text-white" style="background: var(--accent);">Enable</button>
+    </div><!-- Add Task Form -->
+    <form id="task-form" class="rounded-2xl p-4 mb-6 space-y-3" style="background: var(--surface);" onsubmit="return false;">
+     <div class="flex gap-2"><input id="task-input" type="text" placeholder="What habit do you want to build?" required class="flex-1 px-4 py-2.5 rounded-xl text-sm font-medium outline-none transition-all border-2 border-transparent focus:border-[var(--accent)]" style="background: var(--bg); color: var(--text);"> <button type="submit" id="add-btn" class="px-4 py-2.5 rounded-xl text-white font-semibold text-sm flex items-center gap-1.5 transition-all hover:scale-105 active:scale-95" style="background: var(--accent);"> <i data-lucide="plus" class="w-4 h-4"></i> Add </button>
+     </div>
+     <div class="flex flex-wrap gap-2"><select id="task-category" class="px-3 py-2 rounded-lg text-xs font-medium outline-none cursor-pointer" style="background: var(--bg); color: var(--text);"> <option value="Personal">🏠 Personal</option> <option value="Work">💼 Work</option> <option value="Study">📚 Study</option> </select> <select id="task-priority" class="px-3 py-2 rounded-lg text-xs font-medium outline-none cursor-pointer" style="background: var(--bg); color: var(--text);"> <option value="Medium">🟡 Medium</option> <option value="High">🔴 High</option> <option value="Low">🟢 Low</option> </select> <input id="task-due" type="date" class="px-3 py-2 rounded-lg text-xs font-medium outline-none cursor-pointer" style="background: var(--bg); color: var(--text);">
+     </div>
+    </form><!-- Filters & Search -->
+    <div class="flex flex-wrap items-center gap-2 mb-4">
+     <div class="flex gap-1 flex-1 min-w-0"><button class="filter-btn active px-3 py-1.5 rounded-lg text-xs font-semibold transition-all" data-filter="all" onclick="setFilter('all')">All</button> <button class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all" data-filter="pending" onclick="setFilter('pending')" style="background: var(--surface);">Pending</button> <button class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all" data-filter="completed" onclick="setFilter('completed')" style="background: var(--surface);">Done</button>
+     </div>
+     <div class="relative"><i data-lucide="search" class="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 opacity-40"></i> <input id="search-input" type="text" placeholder="Search..." oninput="renderTasks()" class="pl-8 pr-3 py-1.5 rounded-lg text-xs font-medium outline-none w-36 border-2 border-transparent focus:border-[var(--accent)] transition-all" style="background: var(--surface); color: var(--text);">
+     </div>
+    </div><!-- Task List -->
+    <div id="task-list" class="space-y-2"></div><!-- Empty State -->
+    <div id="empty-state" class="text-center py-16 hidden">
+     <div class="text-5xl mb-4">
+      🌱
+     </div>
+     <p id="empty-msg" class="text-sm font-medium opacity-50">No tasks yet. Add one above!</p>
+    </div><!-- Loading -->
+    <div id="loading-state" class="text-center py-16">
+     <div class="inline-block w-6 h-6 border-2 border-t-transparent rounded-full animate-spin" style="border-color: var(--accent); border-top-color: transparent;"></div>
+    </div>
+   </div>
+  </div>
+  <script src="script.js"></script>
+ </body>
+</html>
